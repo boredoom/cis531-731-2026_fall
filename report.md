@@ -1,5 +1,7 @@
 # PS 11: Ethics, Data Storytelling, & Dashboards
-**Track:** VDB Track (Regional Hip-Hop Trope & Acoustic Corpus) | **Commit:** `9d6c8a2` | **Date:** `2026-12-05`
+- **GitHub Repository:** https://github.com/boredoom/cis531-731-2026_fall
+- **Submission Tag (`ps11-submission`):** https://github.com/boredoom/cis531-731-2026_fall/releases/tag/ps11-submission
+
 
 ## Provenance, Rights, and Privacy Audit
 - **Source Licensing & Copyright Compliance:** Zero Yelp or SEC-filing data are used. Every ingested source carries an explicit provenance class: (1) **MusicBrainz / Wikidata** (`1,412` artists): `license_class = public_domain` (CC0); (2) **RYM & Slang Lexicon** (`1,443` artists, `49` slang entries, `gold_adjudicated.jsonl`): `license_class = instructor_provided` (curated academic metadata); (3) **Spotify / Deezer 30s Previews** (`43,573` songs): `license_class = instructor_provided` (ephemeral in-memory FFT/BPM scalars; `0` audio files retained on disk); (4) **Genius Dense Vectors** (`209,277` chunks): `license_class = instructor_provided` (non-consumptive 768-d embeddings; **zero verbatim song lyrics are reproduced** in any report, CLI output, or dashboard view).
@@ -8,7 +10,7 @@
 ## Representational Harm and Generational Claims
 - **Ecological-Fallacy Risk:** Binning along `generation_cohort := f(release_decade)` (`1990s`–`2020s`) measures **commercial/underground artist catalog output**, not the demographics, attitudes, or behavior of residents in Southern, West Coast, Midwest, or East Coast communities. All dashboard titles and axis labels denote *Catalog Production Frequency* to prevent ecological over-claiming.
 - **Survivorship & Selection Bias:** RYM voter charts and streaming CDN previews over-represent digitally remastered and post-2010 releases while under-representing 1990s regional cassette scenes (e.g., Memphis/Houston underground tapes). Across `209,277` chunks, `1.37%` (`2,866` chunks) lacked CDN audio previews and required Hierarchical Artist->Region Median Imputation (`dsp_imputed = True`).
-- **Dialect & ASR Disparity:** African American English (AAE) phonology and localized vernacular (`slab`, `swanga`, `hyphy`) induce higher transcription WER in commercial ASR models and lower zero-shot recall on Southern queries (`92.3%` vs. `100.0%` elsewhere), mitigated by our 49-term region-congruent slang inverted index (`+0.40` native RRF boost).
+- **Dialect & ASR Disparity:** African American English (AAE) phonology and localized vernacular (`slab`, `swanga`, `hyphy`) induce higher transcription WER in commercial ASR models and lower zero-shot recall on Southern queries (`92.3%` vs. `100.0%` elsewhere), mitigated by our 49-term region-congruent slang inverted index (`+0.40` native RRF boost). Across MP 10 temporal cohorts, slice Macro-F1/ECE10 vary across eras (`1990s` Macro-F1=0.1614 (ECE10=0.4427), `2000s` Macro-F1=0.1283 (ECE10=0.4614), `2010s` Macro-F1=0.1744 (ECE10=0.3476), `2020s` Macro-F1=0.1713 (ECE10=0.3452)), motivating per-cohort uncertainty tracking.
 
 ## LLM and Pipeline Risks
 - **Hallucinated Trope & Polysemy Attribution:** Generic LLMs/retrievers conflate polysemous terms (e.g., Houston `slab` custom cars vs. street contraband) or fabricate track citations. *Mitigation:* Region-congruent RRF boosting (`+0.40` vs. `+0.05`) paired with mandatory `[Doc: <chunk_id>]` provenance tags and calibrated abstention below confidence thresholds.
