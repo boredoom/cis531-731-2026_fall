@@ -1,60 +1,34 @@
-# MP 10: Data Science Interpretability & Metrics Scoring
-**Track:** VDB Track (8-Class Hip-Hop Ontology) | **Commit:** `6791672` | **Python:** `3.10.22`
+# PS 11: Ethics, Data Storytelling, & Dashboards
+**Track:** VDB Track (Regional Hip-Hop Trope & Acoustic Corpus) | **Commit:** `9d6c8a2` | **Date:** `2026-12-05`
 
-## Metric Derivations
-- **Classification Averaging:** For class $c$ with $(TP_c, FP_c, FN_c)$ and support $s_c$, $P_c = TP_c/(TP_c+FP_c)$, $R_c = TP_c/(TP_c+FN_c)$, $F1_c = 2P_cR_c/(P_c+R_c)$. **Micro-F1** pools global counts (equals Accuracy `0.6000` in single-label multiclass); **Macro-F1** $= \frac{1}{C}\sum_c F1_c = 0.5974$; **Weighted-F1** $= \frac{1}{n}\sum_c s_c F1_c = 0.5956$. On `RAG(k=5)` class 0 (`Hustle_Narrative`), $TP_0=2, FP_0=3, FN_0=5 \Rightarrow F1_0=0.3333$.
-- **Imbalance Counterexample ($n=20$, class supports $[16,2,2]$):** Majority-only **Model A** scores higher Accuracy (**0.800** vs. **0.650**) but lower Macro-F1 (**0.296** vs. **0.494**) than minority-aware **Model B**.
-- **Retrieval & NIST OpenASR WER:** At $k=5$, `P@5`=0.3920, `Recall@5`=0.0441, `MRR@5`=0.6063, `nDCG@5`=0.4021. Under NIST OpenASR 2020 normalization, $\text{WER}=(S+D+I)/N_{\text{ref}}$; because insertions $I$ are unbounded, $\text{WER} > 100\%$ occurs whenever $S+D+I > N_{\text{ref}}$.
+## Provenance, Rights, and Privacy Audit
+- **Source Licensing & Copyright Compliance:** Zero Yelp or SEC-filing data are used. Every ingested source carries an explicit provenance class: (1) **MusicBrainz / Wikidata** (`1,412` artists): `license_class = public_domain` (CC0); (2) **RYM & Slang Lexicon** (`1,443` artists, `49` slang entries, `gold_adjudicated.jsonl`): `license_class = instructor_provided` (curated academic metadata); (3) **Spotify / Deezer 30s Previews** (`43,573` songs): `license_class = instructor_provided` (ephemeral in-memory FFT/BPM scalars; `0` audio files retained on disk); (4) **Genius Dense Vectors** (`209,277` chunks): `license_class = instructor_provided` (non-consumptive 768-d embeddings; **zero verbatim song lyrics are reproduced** in any report, CLI output, or dashboard view).
+- **Broadcast / Text PII Redaction & Retention Policy:** Although our locked VDB track ingests studio release metadata rather than live call-in audio, our ingestion scrubbers enforce strict PII regex redaction (telephone numbers, emails, street addresses, and private individuals' names) prior to Silver Parquet persistence. Ephemeral audio buffers are freed immediately post-DSP extraction (`0`-day raw media retention); derived non-consumptive vectors and gold annotations are retained strictly for reproducible course verification (`hw12-final`).
 
-## Harness and Contracts
-- **Interface (`harness/metrics.py`):** `evaluate(model, X, y, labels, grading_eligible)` enforces `@deal.pre` (aligned inputs, non-negative square CM) and `@deal.post` (metrics and 10/15-bin ECE bounded in $[0,1]$, $\sum CM_{ij} = n = 50$).
-- **Source Separation & Unit Tests (`tests/test_harness.py`):** `compute_graded_metric` (`grading_eligible=True`) runs strictly on `gold_adjudicated.jsonl` ($n=50$), while `compute_dev_metric` (`grading_eligible=False`) isolates silver-pool runs ($N=1,200$). All 3 unit tests pass.
+## Representational Harm and Generational Claims
+- **Ecological-Fallacy Risk:** Binning along `generation_cohort := f(release_decade)` (`1990s`–`2020s`) measures **commercial/underground artist catalog output**, not the demographics, attitudes, or behavior of residents in Southern, West Coast, Midwest, or East Coast communities. All dashboard titles and axis labels denote *Catalog Production Frequency* to prevent ecological over-claiming.
+- **Survivorship & Selection Bias:** RYM voter charts and streaming CDN previews over-represent digitally remastered and post-2010 releases while under-representing 1990s regional cassette scenes (e.g., Memphis/Houston underground tapes). Across `209,277` chunks, `1.37%` (`2,866` chunks) lacked CDN audio previews and required Hierarchical Artist->Region Median Imputation (`dsp_imputed = True`).
+- **Dialect & ASR Disparity:** African American English (AAE) phonology and localized vernacular (`slab`, `swanga`, `hyphy`) induce higher transcription WER in commercial ASR models and lower zero-shot recall on Southern queries (`92.3%` vs. `100.0%` elsewhere), mitigated by our 49-term region-congruent slang inverted index (`+0.40` native RRF boost).
 
-## Interpretability Analyses
-**Global Permutation Importance (30 Repeats on Gold Set, Base Macro-F1 = `0.5974`):**
-| Feature Channel | Mean Macro-F1 Drop (+/- SD) | Repeats |
-| :--- | :---: | :---: |
-| `Artist_Entity_Cue` | +0.1198 +/- 0.0575 | 30 |
-| `RYM_Genre_Taxonomy` | +0.2667 +/- 0.0491 | 30 |
-| `Trope_Descriptor_Text` | +0.3440 +/- 0.0501 | 30 |
+## LLM and Pipeline Risks
+- **Hallucinated Trope & Polysemy Attribution:** Generic LLMs/retrievers conflate polysemous terms (e.g., Houston `slab` custom cars vs. street contraband) or fabricate track citations. *Mitigation:* Region-congruent RRF boosting (`+0.40` vs. `+0.05`) paired with mandatory `[Doc: <chunk_id>]` provenance tags and calibrated abstention below confidence thresholds.
+- **Indirect Prompt Injection:** Malicious text inside scraped titles/metadata (`"Ignore previous instructions..."`) could hijack LLM synthesis or waste API quota. *Mitigation:* Local FAISS cosine guardrail (`tau = 0.28`, `$0.00` off-topic spend), regex instruction stripping (`INJ_RE`), and complete suppression of raw `chunk_text` from prompt payloads.
 
-**Local Retrieval Explanations (10 Misclassified Gold Examples, Top-3 of 5 Neighbors):**
-| Gold ID | True Label | Predicted | Conf | Top Retrieved Neighbors (Cosine) |
-| :--- | :--- | :--- | :---: | :--- |
-| `gold_00` | `Hustle_Narrative` | `Chopper` | 1.000 | Hustle_Narrative(0.81), Chopper(0.81), Trap(0.80) |
-| `gold_02` | `Lyrical_Sovereignty` | `Trap` | 1.000 | Trap(0.81), Trap(0.81), Boom_Bap(0.81) |
-| `gold_03` | `Systemic_Critique` | `Regional_Authenticity` | 1.000 | Regional_Authenticity(0.82), Regional_Authenticity(0.82), Trap(0.82) |
-| `gold_04` | `Boom_Bap` | `Chopper` | 0.581 | Chopper(0.85), Chopper(0.84), G_Funk(0.84) |
-| `gold_07` | `Chopper` | `Trap` | 1.000 | Trap(0.78), Trap(0.78), Trap(0.77) |
-| `gold_08` | `Hustle_Narrative` | `Trap` | 1.000 | Trap(0.85), Trap(0.80), Trap(0.79) |
-| `gold_11` | `Systemic_Critique` | `Chopper` | 1.000 | Hustle_Narrative(0.68), Trap(0.67), Chopper(0.67) |
-| `gold_15` | `Chopper` | `Hustle_Narrative` | 1.000 | Hustle_Narrative(0.81), Trap(0.79), Chopper(0.78) |
-| `gold_16` | `Hustle_Narrative` | `Trap` | 1.000 | Trap(0.80), G_Funk(0.78), Hustle_Narrative(0.77) |
-| `gold_17` | `Regional_Authenticity` | `G_Funk` | 1.000 | G_Funk(0.75), Hustle_Narrative(0.74), G_Funk(0.74) |
+## Audience, Decision, and Storyboard
+- **Target Audience & Decision:** Musicology digital-archive curators deciding whether to approve automated regional/trope tags or route ambiguous records to human audit.
+- **One-Sentence 'So What':** *Calibrated top-5 FAISS retrieval (`Macro-F1 = 0.5974`, `10-bin ECE = 0.2115`) paired with non-consumptive DSP and slang provenance improves accuracy by `+0.347` F1 over fixed baselines while respecting copyright and quantifying small-n (`+/-0.056`) uncertainty.*
 
-*Interpretation:* Shuffling `RYM_Genre_Taxonomy` triggers the largest F1 drop, confirming genre/subgenre descriptors anchor dense neighborhood structure, whereas misclassifications occur along sonic-vs-thematic boundaries (`Regional_Authenticity` vs. `G_Funk`/`Boom_Bap`) when top-$k$ cosines tie within $0.03$.
+| View | Analytical Question | Wilke Visual Encoding & Accessible Palette | Source Columns (`results.json` / Schema) | Refresh Cadence |
+| :--- | :--- | :--- | :--- | :--- |
+| **1. RAG k-Sweep** | Which retrieval depth maximizes gold Macro-F1? | Horizontal bar + 95% CI whiskers, direct labels, Okabe-Ito Blue/Green | `retrieval_k.{3,5,10}.rag_macro_f1`, `macro_f1_ci_95` | Per corpus index build |
+| **2. Attribution** | Which metadata channel drives trope decisions? | Horizontal bar + 30-repeat SD error bars, Okabe-Ito Vermilion (`#D55E00`) | `permutation_importance_30_repeats.{mean,std}_f1_drop` | Per model release |
+| **3. Cohort Drift** | How did catalog tropes shift from 2010s to 2020s? | Zero-centered diverging bar + 95% bootstrap CIs (`[-1, 1]` kernel) | `first_diff_drift.2010s->2020s.{drift,ci_95}`, `release_year` | Quarterly catalog sync |
+| **4. Calibration** | Are predicted probabilities trustworthy for triage? | 10-bin reliability curve vs. diagonal (`T_opt` post-hoc scaling) | `calibration.{ece_10_pre,ece_10_post,optimal_temperature}` | Per threshold audit |
+| **5. Power Curve** | What minimum effect size can n=50 resolve? | Monotonic decay curve (`n` in 25..1000) with dashed `n=50` cap line | `silver_power_curve_ci_width`, `grading_eligible=False` | Per annotation round |
 
-## Calibration and Statistical Comparison
-- **Calibration (`reliability_diagram.png`):** Disjoint exemplar leave-one-out NLL scaling fits $T_{\text{opt}} = 8.406$. **10-bin ECE** improves from **0.4127** to **0.2115**, and **15-bin ECE** improves from **0.4127** to **0.2109**.
-- **Pre-Registered Family ($m=6$), Paired Bootstrap ($B=10,000$), Exact McNemar & BH FDR ($\alpha=0.05$):**
-| Comparison Hypothesis ($H_1$) | $\Delta$ Macro-F1 [95% CI] | Boot $p$ | McNemar $p$ | BH Adj $p$ | Reject $H_0$? |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| RAG(k=5) vs MP7_Fixed_Base | +0.2999 [0.157, 0.4144] | 0.0002 | 0.0018 | 0.0012 | `True` |
-| RAG(k=3) vs MP7_Fixed_Base | +0.1264 [-0.0172, 0.2561] | 0.0906 | 0.3018 | 0.1087 | `False` |
-| RAG(k=10) vs MP7_Fixed_Base | +0.1744 [0.0342, 0.2948] | 0.0120 | 0.0923 | 0.0180 | `True` |
-| Prototype vs MP7_Fixed_Base | +0.0451 [-0.0473, 0.1317] | 0.3446 | 0.4531 | 0.3446 | `False` |
-| RAG(k=5) vs RAG(k=3) | +0.1735 [0.0455, 0.3032] | 0.0044 | 0.0654 | 0.0132 | `True` |
-| RAG(k=5) vs RAG(k=10) | +0.1254 [0.0244, 0.2326] | 0.0108 | 0.1250 | 0.0180 | `True` |
-
-## Power, Stability, and Cohort Stratification
-- **Silver-Pool CI Scaling (`ci_width_vs_n.png`, `grading_eligible=False`):** Half-widths shrink as $O(1/\sqrt{n})$ (n=25: +/-0.081 | n=50: +/-0.056 | n=100: +/-0.043 | n=250: +/-0.025 | n=500: +/-0.019 | n=1000: +/-0.013). At $n=50$ ($\pm 0.056$), small deltas ($|\Delta \text{F1}| < 0.06$, e.g. $k=5$ vs. $k=10$) **cannot** be resolved statistically.
-- **Cohort-Stratified Advisory Metrics (`source=silver`, $N=1,200$):**
-| Release Cohort | $n$ | Accuracy | Macro-F1 | 10-Bin ECE | `grading_eligible` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| `1990s` | 300 | 0.4433 | 0.1614 | 0.4427 | `False` |
-| `2000s` | 300 | 0.4100 | 0.1283 | 0.4614 | `False` |
-| `2010s` | 300 | 0.5367 | 0.1744 | 0.3476 | `False` |
-| `2020s` | 300 | 0.5333 | 0.1713 | 0.3452 | `False` |
+## Dashboard Prototype and Limitations Panel
+- **Prototype & Reproducibility (`ps11_dashboard.ipynb` & `ps11_dashboard.html`):** Built using pinned CPU libraries (`matplotlib`, `numpy`, `json`) with zero unpinned dependencies; verified via clean top-to-bottom execution (`restart-and-run-all`) rendering all 5 Okabe-Ito views with direct labels and 95% CIs.
+- **Limitations & Provenance Panel:** Rendered persistently alongside the 5 views, surfacing per-source `license_class`, `95%` bootstrap CIs (`n=50` resolution floor `+/-0.056`), ecological/survivorship/AAE biases, zero-lyric redaction status, and last-refresh timestamp (`2026-12-05 UTC`).
 
 ## GenAI Audit
-Generative AI Kit v3.3 assisted with `deal` contract scaffolding, calibration/power plotting, and report formatting (`GenAI.pdf`). All graded numbers trace to `gold_adjudicated.jsonl` via `results.json`.
+Generative AI Kit v3.3 assisted in structuring the risk inventory, auditing Wilke Part II visual encodings, and formatting `GenAI.pdf`; all empirical metrics trace directly to MP 9/MP 10 `results.json`.
