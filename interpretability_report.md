@@ -1,5 +1,8 @@
 # MP 10: Data Science Interpretability & Metrics Scoring
-**Track:** VDB Track (8-Class Hip-Hop Ontology) | **Commit:** `6791672` | **Python:** `3.10.22`
+- **GitHub Repository:** https://github.com/boredoom/cis531-731-2026_fall
+- **Submission Tag (`mp10-submission`):** https://github.com/boredoom/cis531-731-2026_fall/releases/tag/mp10-submission
+- **Inference Design ($H_0 / H_1$ & Assumptions):** $H_0: \mathbb{E}[\text{Macro-F1}(M_{\text{RAG},k=5})] = \mathbb{E}[\text{Macro-F1}(M_{\text{MP7-base}})]$ vs. $H_1: \mathbb{E}[\text{Macro-F1}(M_{\text{RAG},k=5})] > \mathbb{E}[\text{Macro-F1}(M_{\text{MP7-base}})]$. Paired bootstrap ($B=10,000$) handles non-linear Macro-F1 assuming i.i.d. gold items; exact binomial McNemar handles paired binary correctness when discordant counts $b+c < 25$; Benjamini-Hochberg controls FDR at $\alpha=0.05$ over pre-registered $m=6$ comparisons.
+
 
 ## Metric Derivations
 - **Classification Averaging:** For class $c$ with $(TP_c, FP_c, FN_c)$ and support $s_c$, $P_c = TP_c/(TP_c+FP_c)$, $R_c = TP_c/(TP_c+FN_c)$, $F1_c = 2P_cR_c/(P_c+R_c)$. **Micro-F1** pools global counts (equals Accuracy `0.6000` in single-label multiclass); **Macro-F1** $= \frac{1}{C}\sum_c F1_c = 0.5974$; **Weighted-F1** $= \frac{1}{n}\sum_c s_c F1_c = 0.5956$. On `RAG(k=5)` class 0 (`Hustle_Narrative`), $TP_0=2, FP_0=3, FN_0=5 \Rightarrow F1_0=0.3333$.

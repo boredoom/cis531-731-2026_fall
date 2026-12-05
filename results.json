@@ -470,17 +470,29 @@
     "Artist_Entity_Cue": {
       "mean_f1_drop": 0.1198,
       "std_f1_drop": 0.0575,
-      "n_repeats": 30
+      "n_repeats": 30,
+      "ci_95": [
+        0.0992,
+        0.1404
+      ]
     },
     "RYM_Genre_Taxonomy": {
       "mean_f1_drop": 0.2667,
       "std_f1_drop": 0.0491,
-      "n_repeats": 30
+      "n_repeats": 30,
+      "ci_95": [
+        0.2491,
+        0.2843
+      ]
     },
     "Trope_Descriptor_Text": {
       "mean_f1_drop": 0.344,
       "std_f1_drop": 0.0501,
-      "n_repeats": 30
+      "n_repeats": 30,
+      "ci_95": [
+        0.3261,
+        0.3619
+      ]
     }
   },
   "local_misclassified_explanations_count": 20,
@@ -1055,28 +1067,44 @@
       "accuracy": 0.4433,
       "macro_f1": 0.1614,
       "ece_10": 0.4427,
-      "grading_eligible": false
+      "grading_eligible": false,
+      "macro_f1_ci_95": [
+        0.1366,
+        0.1862
+      ]
     },
     "2000s": {
       "n": 300,
       "accuracy": 0.41,
       "macro_f1": 0.1283,
       "ece_10": 0.4614,
-      "grading_eligible": false
+      "grading_eligible": false,
+      "macro_f1_ci_95": [
+        0.1035,
+        0.1531
+      ]
     },
     "2010s": {
       "n": 300,
       "accuracy": 0.5367,
       "macro_f1": 0.1744,
       "ece_10": 0.3476,
-      "grading_eligible": false
+      "grading_eligible": false,
+      "macro_f1_ci_95": [
+        0.1496,
+        0.1992
+      ]
     },
     "2020s": {
       "n": 300,
       "accuracy": 0.5333,
       "macro_f1": 0.1713,
       "ece_10": 0.3452,
-      "grading_eligible": false
+      "grading_eligible": false,
+      "macro_f1_ci_95": [
+        0.1465,
+        0.1961
+      ]
     }
   }
 }
